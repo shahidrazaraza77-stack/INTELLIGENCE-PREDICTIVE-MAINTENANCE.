@@ -23,5 +23,6 @@ COPY data/ ./data/
 # Expose FastAPI port
 EXPOSE 8000
 
-# Start FastAPI server
-CMD ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
+# Start FastAPI server using Render's assigned port
+# Defaults to port 8000 for local Docker deployment
+CMD ["sh", "-c", "uvicorn app.api:app --host 0.0.0.0 --port ${PORT:-8000}"]

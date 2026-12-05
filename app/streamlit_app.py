@@ -3,6 +3,7 @@
 # 1. IMPORT REQUIRED LIBRARIES
 # --------------------------------------------------
 
+import os
 import streamlit as st
 import requests
 import sys
@@ -30,9 +31,21 @@ from src.explainability import (
 # 3. API CONFIGURATION
 # --------------------------------------------------
 
-API_URL = "http://api:8000/predict"
+# Local Docker Compose default:
+# http://api:8000
+#
+# Cloud deployment:
+# Set API_BASE_URL to your public Render API URL.
 
-ANOMALY_API_URL = "http://api:8000/anomaly-detect"
+API_BASE_URL = os.getenv(
+    "API_BASE_URL",
+    "http://api:8000"
+).rstrip("/")
+
+API_URL = f"{API_BASE_URL}/predict"
+
+ANOMALY_API_URL = f"{API_BASE_URL}/anomaly-detect"
+
 
 # --------------------------------------------------
 # 4. PAGE CONFIGURATION
@@ -222,7 +235,7 @@ if st.button("Predict Machine Health", type="primary"):
         response = requests.post(
             API_URL,
             json=api_input,
-            timeout=10
+            timeout=120
         )
 
         response.raise_for_status()
@@ -253,7 +266,7 @@ if st.button("Predict Machine Health", type="primary"):
         anomaly_response = requests.post(
             ANOMALY_API_URL,
             json=api_input,
-            timeout=10
+            timeout=120
         )
 
         anomaly_response.raise_for_status()
