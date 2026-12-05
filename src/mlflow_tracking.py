@@ -1,7 +1,8 @@
 
 import mlflow
-import mlflow.sklearn
+import mlflow.xgboost
 
+from pathlib import Path
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -9,43 +10,76 @@ from sklearn.metrics import (
     f1_score
 )
 
-# Select experiment
-mlflow.set_experiment("Predictive_Maintenance")
 
-# Start an MLflow run
-with mlflow.start_run(run_name="XGBoost_Experiment"):
+# --------------------------------------------------
+# 1. CONFIGURE MLFLOW
+# --------------------------------------------------
 
-    # Model parameters
-    params = {
-        "model_name": "XGBoost",
-        "n_estimators": 200,
-        "max_depth": 4,
-        "learning_rate": 0.05,
-        "threshold": 0.40
-    }
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-    # Log parameters
-    mlflow.log_params(params)
+MLFLOW_DB = PROJECT_ROOT / "notebooks" / "mlflow.db"
 
-    # Use your existing evaluation variables
-    y_pred = (xgb_model.predict_proba(X_test_processed)[:, 1] >= 0.40).astype(int)
+mlflow.set_tracking_uri(
+    f"sqlite:///{MLFLOW_DB.as_posix()}"
+)
 
-    # Calculate metrics
-    accuracy = accuracy_score(y_test, y_pred)
-    precision = precision_score(y_test, y_pred)
-    recall = recall_score(y_test, y_pred)
-    f1 = f1_score(y_test, y_pred)
 
-    # Log metrics
-    mlflow.log_metrics({
-        "accuracy": accuracy,
-        "precision": precision,
-        "recall": recall,
-        "f1_score": f1
-    })
+# --------------------------------------------------
+# 2. TRACK XGBOOST EXPERIMENT
+# --------------------------------------------------
 
-    print("XGBoost experiment tracked successfully!")
-    print("Accuracy:", accuracy)
-    print("Precision:", precision)
-    print("Recall:", recall)
-    print("F1 Score:", f1)
+def log_xgboost_experiment(
+    xgb_model,
+    X_test_processed,
+    y_test,
+    threshold=0.40
+):
+
+    mlflow.set_experiment("Predictive_Maintenance")
+
+    with mlflow.start_run(
+        run_name="XGBoost_Experiment"
+    ):
+
+        params = {
+            "model_name": "XGBoost",
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "threshold": threshold
+        }
+
+        mlflow.log_params(params)
+
+        y_pred = (
+            xgb_model.predict_proba(X_test_processed)[:, 1]
+            >= threshold
+        ).astype(int)
+
+        metrics = {
+            "accuracy": accuracy_score(y_test, y_pred),
+            "precision": precision_score(
+                y_test, y_pred, zero_division=0
+            ),
+            "recall": recall_score(
+                y_test, y_pred, zero_division=0
+            ),
+            "f1_score": f1_score(
+                y_test, y_pred, zero_division=0
+            )
+        }
+
+        mlflow.log_metrics(metrics)
+
+        mlflow.xgboost.log_model(
+            xgb_model=xgb_model,
+            name="xgboost_model",
+            registered_model_name="PredictiveMaintenance_XGBoost"
+        )
+
+        print("\nXGBoost experiment tracked successfully!")
+
+        for metric, value in metrics.items():
+            print(f"{metric}: {value:.4f}")
+
+        return metrics

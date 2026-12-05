@@ -10,14 +10,14 @@ from src.predict import xgb_model, preprocessor
 
 
 # --------------------------------------------------
-# 1. Create SHAP explainer only once
+# 1. CREATE SHAP EXPLAINER ONLY ONCE
 # --------------------------------------------------
 
 explainer = shap.TreeExplainer(xgb_model)
 
 
 # --------------------------------------------------
-# 2. Feature columns used by the ML model
+# 2. FEATURE COLUMNS USED BY THE ML MODEL
 # --------------------------------------------------
 
 FEATURE_COLUMNS = [
@@ -156,4 +156,5 @@ def get_global_feature_importance():
         ascending=False
     ).reset_index(drop=True)
 
+    # Return global feature importance
     return importance_df

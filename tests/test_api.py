@@ -5,7 +5,7 @@
 
 from fastapi.testclient import TestClient
 from app.api import app
-
+from unittest.mock import patch
 
 # --------------------------------------------------
 # 2. CREATE TEST CLIENT
@@ -164,3 +164,78 @@ def test_missing_sensor_input():
     )
 
     assert response.status_code == 422
+
+# --------------------------------------------------
+# 12. TEST LOW RISK LEVEL
+# --------------------------------------------------
+
+@patch("app.api.predict_machine")
+def test_low_risk_level(mock_predict):
+
+    mock_predict.return_value = {
+        "failure_probability": 0.10,
+        "predicted_class": 0,
+        "prediction": "Healthy"
+    }
+
+    response = client.post("/predict", json=sensor_data)
+
+    assert response.status_code == 200
+    assert response.json()["risk_level"] == "Low"
+
+
+# --------------------------------------------------
+# 13. TEST MEDIUM RISK LEVEL
+# --------------------------------------------------
+
+@patch("app.api.predict_machine")
+def test_medium_risk_level(mock_predict):
+
+    mock_predict.return_value = {
+        "failure_probability": 0.30,
+        "predicted_class": 0,
+        "prediction": "Healthy"
+    }
+
+    response = client.post("/predict", json=sensor_data)
+
+    assert response.status_code == 200
+    assert response.json()["risk_level"] == "Medium"
+
+
+# --------------------------------------------------
+# 14. TEST HIGH RISK LEVEL
+# --------------------------------------------------
+
+@patch("app.api.predict_machine")
+def test_high_risk_level(mock_predict):
+
+    mock_predict.return_value = {
+        "failure_probability": 0.50,
+        "predicted_class": 1,
+        "prediction": "Failure"
+    }
+
+    response = client.post("/predict", json=sensor_data)
+
+    assert response.status_code == 200
+    assert response.json()["risk_level"] == "High"
+
+
+# --------------------------------------------------
+# 15. TEST CRITICAL RISK LEVEL
+# --------------------------------------------------
+
+@patch("app.api.predict_machine")
+def test_critical_risk_level(mock_predict):
+
+    mock_predict.return_value = {
+        "failure_probability": 0.80,
+        "predicted_class": 1,
+        "prediction": "Failure"
+    }
+
+    response = client.post("/predict", json=sensor_data)
+
+    assert response.status_code == 200
+    assert response.json()["risk_level"] == "Critical"
