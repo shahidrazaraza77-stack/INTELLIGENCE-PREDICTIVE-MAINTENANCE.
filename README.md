@@ -281,3 +281,13 @@ Final documentation and GitHub portfolio preparation are in progress.
 ## Disclaimer
 
 This project is an educational and portfolio implementation. Predictions and maintenance recommendations should not be treated as a substitute for industrial safety systems or professional engineering inspections.
+
+## 🌐 Live Deployment
+
+The Intelligent Predictive Maintenance System is publicly deployed.
+
+- **Live Streamlit Dashboard:** https://predictive-maintenance-streamlit.onrender.com
+- **FastAPI Backend:** https://predictive-maintenance-api-m47n.onrender.com
+- **API Documentation (Swagger):** https://predictive-maintenance-api-m47n.onrender.com/docs
+
+Note: The free Render services may take 50 seconds or more to wake up after inactivity.
